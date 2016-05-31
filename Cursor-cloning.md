@@ -1,0 +1,1 @@
+This "simple" operation was the source of many major bugs that are hard to find and debug. If something doesn't work in a very strange way with new cursor types but it looks like that it should - this is the first place to check.
