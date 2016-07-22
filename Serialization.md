@@ -11,6 +11,10 @@ Primitive types are CLR-primitive types plus blittable structs with `Serializati
 
 Primitive types should **never** change their binary representation. For a new struct, the attribute should be used with care only if there is a 100% conviction that the struct will never change. Otherwise, use the default BSON fallback or a custom IBinaryConverter<T> interface implementation.
 
+Primitive types are the fastest to serialize. We use some undocumented C# features (`__makeref`/`__refvalue` keywords) to make generic serialization of primitive types as fast as direct concrete serialization, e.g. of `int`. Also, arrays of primitive types are laid out contiguously in memory, and we could apply byte shuffling and blazingly fast LZ4 compression to reduce storage size by 4x<sup>[1](#footnote1)</sup> or more without loosing speed<sup>[2](#footnote2)</sup>.
+
+
+
 IBinaryConverter<T>
 -----------------
 If a type is not primitive as defined above, we check if it implements IBinaryConverter<T> or if there is a registered instance of such an interface.
@@ -112,4 +116,10 @@ Endianness
 ----------
 Only little-endian is supported.
 
+________________________________________________
 
+_Footnotes:_
+
+<a name="footnote1">1</a>: 4x compression is typical for numeric data such as stock prices. It will be less for random data and much more for regular data;
+
+<a name="footnote2">2</a>: See description and benchmarks of the [Blosc](https://github.com/Blosc/c-blosc) library.
