@@ -18,7 +18,7 @@ Basic principles
 
   - Type code below *64* is for known primitive types. For them version is always zero, TypeSize is either zero or a positive size that is checked against known size, SubTypeCode is zero.
   - For non-primitive types `TypeSize` is either zero or the size of SubType for containers (arrays, recursive Variants).
-  - Version zero for non-primitive types always means JSON UTF8 payload (excluding arrays of primitive types, which are stored directly).
+  - Version zero for non-primitive types always means JSON UTF8 payload (excluding arrays of primitive types, which are compressed with Blosc by default).
   - `C` flag set to true with version zero means `lz4` compression as implemented in Blosc library. For arrays of fixed-sized types byte/bit shuffle is applied (the compression format is saved inside Blosc header, so we only need 1-bit flag). Non-zero versions could have other compression methods.
 
 * After the header, all non-primitive type have `Int32` length, which excludes the header and itself. The total message length is `8 bytes + payload length` for non-primitive types, and `4 bytes + TypeSize` for primitive types.
