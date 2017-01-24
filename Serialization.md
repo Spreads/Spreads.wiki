@@ -33,8 +33,7 @@ Basic principles
   +---------------------------------------------------------------+
   ```
 * Versioning only applies to payload, all the above must hold for any version.
-
-
+* Spreads library only has default implementations with zero version, optionally compressed (e.g. with some heuristics such as uncompressed size above some limit). There is a mechanism to plug custom converters. For writing, a converter with the highest version is used. For reading the version is defined by the header.
 
 
 
