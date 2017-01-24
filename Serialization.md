@@ -1,3 +1,49 @@
+Basic principles
+------------------
+
+* We know the type we are serializing - it is always some `T`.
+* However, this type could be the `Variant` type, including recursive `Variant` (one that contains `Variants` as its subtype).
+* Primitive (blittable) types are serialized as is (native layout) without any headers, so that `int32` takes just 4 bytes. These type do not support versioning. Custom primitive types must apply a special attribute to opt-in to this behavior, otherwise they are treated as object types.
+* All non-primitive types are serialized *as if they are wrapped in `Variant` type*.
+* Variant header has version, flags, type code, type size and subtype code:
+  
+  ```
+  Variant header
+  0                   1                   2                   3
+  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
+  +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+  |  Ver  | Flg |C|    TypeCode   |  TypeSize     | SubTypeCode   |
+  +---------------------------------------------------------------+
+  ```
+
+  - Type code below *64* is for known primitive types. For them version is always zero, TypeSize is either zero or a positive size that is checked against known size, SubTypeCode is zero.
+  - For non-primitive types `TypeSize` is either zero or the size of SubType for containers (arrays, recursive Variants).
+  - Version zero for non-primitive types always means JSON UTF8 payload (excluding arrays of primitive types, which are stored directly).
+  - `C` flag set to true with version zero means `lz4` compression as implemented in Blosc library. For arrays of fixed-sized types byte/bit shuffle is applied (the compression format is saved inside Blosc header, so we only need 1-bit flag). Non-zero versions could have other compression methods.
+
+* After the header, all non-primitive type have `Int32` length, which excludes the header and itself. The total message length is `8 bytes + payload length` for non-primitive types, and `4 bytes + TypeSize` for primitive types.
+
+  ```
+  0                   1                   2                   3
+  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
+  +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+  |                       Variant header                          |
+  +---------------------------------------------------------------+
+  |R|                     Payload length                          |
+  +---------------------------------------------------------------+
+  ```
+* Versioning only applies to payload, all the above must hold for any version.
+
+
+
+
+
+_______________________________________________________________________
+
+
+**Everything below this line is outdated and will be updated after the basic principles from above are implemented**
+
+
 This is work-in-progress Spreads serialization specification.
 
 Goals:
