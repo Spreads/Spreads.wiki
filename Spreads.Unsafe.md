@@ -1,6 +1,3 @@
-Spreads.Unsafe
-==============
-
 [Spreads.Unsafe](https://github.com/Spreads/Spreads.Unsafe) library adds several methods to `System.Runtime.CompilerServices.Unsafe` [package](https://github.com/dotnet/corefx/tree/master/src/System.Runtime.CompilerServices.Unsafe)
 that are used in [Spreads library](https://github.com/Spreads/Spreads) to get the maximum performance.
 It could be compiled from a working repo of [corefx](https://github.com/dotnet/corefx) if placed alogside 
